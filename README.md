@@ -1,0 +1,142 @@
+# AI Questionnaire System
+
+[中文使用与维护说明](README_ZH.md)
+
+A Flask, SQLite, and DeepSeek questionnaire platform for open feedback collection. Participants can register independently and complete surveys; teachers can author surveys, review responses, and generate structured AI analysis reports.
+
+## Features
+
+- Public participant registration; teachers are created only by a trusted local administrator.
+- Sign in with email or an optional mainland-China mobile number.
+- Personal centre for email, mobile number, school, birthday, student/employee number, and region. All except email are optional.
+- Separate password-change flow requiring the current password, a new password, and confirmation.
+- Strict teacher/participant access boundaries.
+- Multiple-choice and free-text questions, dynamic choice editing, survey preview, and safe deletion of unanswered questions.
+- Structured AI insights, recommendations, support suggestions, and multiple-choice charts.
+- Password hashing, CSRF checks, atomic submissions, response locking, cached AI reports, and request cooldowns.
+
+## Quick start
+
+### 1. Install dependencies
+
+Use a dedicated Conda or Python virtual environment:
+
+```powershell
+conda activate aiquestion
+python -m pip install -r requirements.txt
+```
+
+### 2. Configure the application
+
+Create a local configuration file from the safe example:
+
+```powershell
+Copy-Item config.example.yaml config.yaml
+```
+
+Set a strong session secret of at least 32 characters. Environment variables are recommended for deployment:
+
+```powershell
+$env:AIQUESTION_SECRET_KEY = "replace-with-a-unique-random-secret-of-at-least-32-characters"
+```
+
+To enable AI analysis, also configure a DeepSeek API key:
+
+```powershell
+$env:DEEPSEEK_API_KEY = "your-deepseek-api-key"
+```
+
+Do not place real credentials in `config.example.yaml` or commit a local `config.yaml` file.
+
+### 3. Create a teacher account
+
+Public registration intentionally creates only participant accounts. Create teacher accounts on the trusted local machine:
+
+```powershell
+python -m flask --app run:application create-teacher
+```
+
+The command requests a teacher name, email address, and password of at least 12 characters. To reset a legacy teacher password:
+
+```powershell
+python -m flask --app run:application reset-teacher-password
+```
+
+### 4. Run the application
+
+```powershell
+python run.py
+```
+
+Open <http://127.0.0.1:5000>. Stop and restart the Flask process after changing Python modules, templates, or static assets.
+
+## How to use the system
+
+### Participants
+
+1. Choose **Register** on the sign-in page.
+2. Enter a name, email address, and password. A mobile number is optional.
+3. Sign in with the email address or any mobile number added to the account.
+4. Select a survey from the survey hub and submit one response. Each account may submit a survey only once.
+5. Use **Personal Centre** to manage optional profile details and account security.
+
+### Teachers
+
+1. Sign in with an administrator-provisioned teacher account.
+2. Create a survey title and description.
+3. Add multiple-choice or free-text questions. A multiple-choice question requires at least two choices.
+4. Delete questions or a survey only before responses are received. The question set locks after the first response to protect historical data.
+5. Review de-identified responses and generate an AI report once the AI service is configured.
+
+## AI analysis configuration
+
+AI analysis is teacher-only and needs at least one completed response. The application reuses a cached report while the answer count remains unchanged; a new uncached request is rate limited and sent to the configured DeepSeek-compatible endpoint.
+
+| Setting | Purpose |
+| --- | --- |
+| `DEEPSEEK_API_KEY` | Required to generate AI analysis |
+| `DEEPSEEK_BASE_URL` | API endpoint; defaults to `https://api.deepseek.com` |
+| `DEEPSEEK_MODEL` | Model name; defaults to `deepseek-chat` |
+| `AIQUESTION_ANALYSIS_COOLDOWN_SECONDS` | Interval between uncached requests; defaults to 60 seconds |
+
+Answer text is transmitted to the configured AI provider. Obtain appropriate institutional consent and avoid collecting sensitive personal data in free-text questions.
+
+## Deployment and data safety
+
+| Variable | Purpose |
+| --- | --- |
+| `AIQUESTION_SECRET_KEY` | Required session-signing secret; at least 32 characters |
+| `AIQUESTION_DATABASE` | SQLite database file path |
+| `AIQUESTION_SESSION_COOKIE_SECURE` | Set `true` for HTTPS deployments |
+| `AIQUESTION_HOST` / `AIQUESTION_PORT` | Listener address and port |
+
+For HTTPS, set `AIQUESTION_SESSION_COOKIE_SECURE=true` and terminate TLS at the application or a trusted reverse proxy. Back up `data/survey_system.db` regularly. On startup, the application safely adds supported legacy columns and indexes; if ambiguous duplicate data is found, it stops for manual review instead of deleting data.
+
+## Project layout
+
+```text
+run.py                              # Application entry point
+questionnaire_app/
+├─ application.py                   # Flask factory and administrator CLI commands
+├─ configuration/                   # YAML and environment configuration
+├─ domain/                          # SQLAlchemy entities
+├─ persistence/                     # SQLite sessions and safe schema migrations
+├─ services/                        # Account, survey, and AI-cache business rules
+├─ web/                             # Auth, account, survey, analysis, and error routes
+├─ templates/                       # auth/, accounts/, surveys/, analysis/, errors/, layouts/
+├─ static/css/                      # Shared browser styles
+├─ security.py                      # Session, role, and CSRF middleware
+└─ database.py / models.py / ...    # Thin backwards-compatible import facades
+data/                               # Ignored SQLite business data
+config.example.yaml                 # Shareable configuration template without secrets
+```
+
+New code should import from the focused modules above. The root compatibility facades preserve older scripts and extensions while they migrate.
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The test suite covers account boundaries, registration and sign-in, profile updates, password changes, survey submission, question locking, AI analysis, and legacy schema migration.

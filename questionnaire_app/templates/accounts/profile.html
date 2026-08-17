@@ -1,0 +1,83 @@
+{% extends "layouts/base.html" %}
+{% block title %}个人中心 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">个人中心</p>
+        <h1>我的个人档案</h1>
+        <p class="lead">完善你的联系与基础资料；除登录邮箱外，其余信息均可选填。</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('home') }}">← 返回工作台</a>
+</section>
+
+<section class="profile-layout">
+    <aside class="profile-summary card">
+        <span class="profile-avatar" aria-hidden="true">{{ account.name[:1] }}</span>
+        <h2>{{ account.name }}</h2>
+        <span class="profile-role">{{ '教师账户' if account.role == 'teacher' else '参与者账户' }}</span>
+        <p>邮箱和手机号均可作为登录账号。个人资料仅用于你自己的账户信息展示。</p>
+    </aside>
+    <section class="profile-form-card card">
+        {% if profile_updated %}
+        <div class="notice notice-success">账户信息已安全保存。</div>
+        {% endif %}
+        {% if password_updated %}
+        <div class="notice notice-success">登录密码已更新，请妥善保管新密码。</div>
+        {% endif %}
+        {% if profile_error %}
+        <div class="notice notice-danger" role="status">{{ profile_error }}</div>
+        {% endif %}
+        <h2>基础资料</h2>
+        <form class="form-grid" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="profile-fields">
+                <div class="field">
+                    <label for="email">登录邮箱</label>
+                    <input id="email" type="email" name="email" required maxlength="100" autocomplete="email" value="{{ account.email }}">
+                </div>
+                <div class="field">
+                    <label for="phone">登录手机号 <span class="optional-mark">（可选）</span></label>
+                    <input id="phone" type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" value="{{ account.phone or '' }}" placeholder="13800138000">
+                    <p class="field-help">清空此项即可取消手机号登录。</p>
+                </div>
+                <div class="field">
+                    <label for="school">学校 <span class="optional-mark">（可选）</span></label>
+                    <input id="school" type="text" name="school" maxlength="100" autocomplete="organization" value="{{ account.school or '' }}" placeholder="例如：某某大学">
+                </div>
+                <div class="field">
+                    <label for="birthday">生日 <span class="optional-mark">（可选）</span></label>
+                    <input id="birthday" type="date" name="birthday" autocomplete="bday" value="{{ account.birthday.isoformat() if account.birthday else '' }}">
+                </div>
+                <div class="field">
+                    <label for="student_number">学号 / 工号 <span class="optional-mark">（可选）</span></label>
+                    <input id="student_number" type="text" name="student_number" maxlength="50" value="{{ account.student_number or '' }}" placeholder="请填写本人学号或工号">
+                    <p class="field-help">学号或工号如填写，不能与其他账户重复。</p>
+                </div>
+                <div class="field">
+                    <label for="region">地区 <span class="optional-mark">（可选）</span></label>
+                    <input id="region" type="text" name="region" maxlength="100" autocomplete="address-level1" value="{{ account.region or '' }}" placeholder="例如：上海市 · 浦东新区">
+                </div>
+            </div>
+            <div class="button-row"><button class="btn" type="submit">保存个人资料 <span aria-hidden="true">→</span></button></div>
+        </form>
+        <div class="profile-security-panel">
+            <div>
+                <p class="eyebrow">账户安全</p>
+                <h3>修改登录密码</h3>
+                <p>修改时需验证原密码，并再次确认新密码。</p>
+            </div>
+            <a class="btn btn-secondary" href="{{ url_for('change_password_page') }}">修改密码 →</a>
+        </div>
+    </section>
+</section>
+{% if profile_error %}
+<div class="login-error-overlay" id="account_conflict_dialog" role="alertdialog" aria-modal="true" aria-labelledby="account_conflict_title">
+    <section class="login-error-dialog card">
+        <span class="login-error-icon" aria-hidden="true">!</span>
+        <h2 id="account_conflict_title">无法保存资料</h2>
+        <p>{{ profile_error }}</p>
+        <button class="btn" type="button" onclick="document.getElementById('account_conflict_dialog').remove()">我知道了</button>
+    </section>
+</div>
+{% endif %}
+{% endblock %}

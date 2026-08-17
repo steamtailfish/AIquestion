@@ -1,0 +1,30 @@
+{% extends "layouts/base.html" %}
+{% block title %}问卷广场 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">问卷广场</p>
+        <h1>选择一份问卷开始参与</h1>
+        <p class="lead">你的每一份反馈，都能帮助改进教学与服务。</p>
+    </div>
+</section>
+
+{% if surveys %}
+<section class="survey-grid" aria-label="可参与问卷">
+    {% for survey in surveys %}
+    <article class="survey-card card">
+        <div class="card-topline"><span class="badge">{{ survey.questions|length }} 道题目</span></div>
+        <h2>{{ survey.title }}</h2>
+        <p>{{ survey.description or '这份问卷暂未添加说明。' }}</p>
+        <div class="action-row"><a class="btn btn-success" href="{{ url_for('complete_survey', survey_id=survey.id) }}">开始填写 <span aria-hidden="true">→</span></a></div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<section class="empty-state card">
+    <div class="empty-icon" aria-hidden="true">⌁</div>
+    <h2>暂时没有开放问卷</h2>
+    <p>请稍后回来看看新的调研。</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+# Python bytecode and tooling caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local Python environments and build artefacts
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+config.yaml
+
+# SQLite runtime data and sidecar files
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite3
+!data/.gitkeep
+
+# Logs, IDE settings, and operating-system files
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

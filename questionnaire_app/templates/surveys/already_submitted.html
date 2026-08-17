@@ -1,0 +1,13 @@
+{% extends "layouts/base.html" %}
+{% block title %}已完成问卷 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="confirmation card">
+    <div class="card-body">
+        <div class="confirmation-icon warning" aria-hidden="true">✓</div>
+        <p class="eyebrow">问卷已完成</p>
+        <h1>你已提交过这份问卷</h1>
+        <p class="lead">感谢你的参与。为了保持调研结果可信，每个账户只能提交一次。</p>
+        <div class="button-row" style="justify-content:center"><a class="btn" href="{{ url_for('student_dashboard') }}">← 返回问卷广场</a></div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a4a">
+    <title>{% block title %}智能化问卷调研系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="celestial-scene" aria-hidden="true">
+        <span class="nebula nebula-one"></span>
+        <span class="nebula nebula-two"></span>
+        <span class="meteor meteor-one"></span>
+        <span class="meteor meteor-two"></span>
+        <span class="meteor meteor-three"></span>
+        <span class="meteor meteor-four"></span>
+        <span class="meteor meteor-five"></span>
+        <span class="meteor meteor-six"></span>
+        <span class="twinkle twinkle-one">✦</span>
+        <span class="twinkle twinkle-two">✦</span>
+        <span class="twinkle twinkle-three">·</span>
+    </div>
+    <div class="site-shell">
+        <header class="site-header">
+            <div class="header-inner">
+                <a class="brand" href="{{ url_for('home') }}" aria-label="返回系统首页">
+                    <span>智能化问卷调研系统</span>
+                </a>
+                <nav class="site-nav" aria-label="主导航">
+                    {% if current_user %}
+                        {% if current_user.role == 'teacher' %}
+                            <a href="{{ url_for('teacher_dashboard') }}">教师中心</a>
+                            <a href="{{ url_for('create_survey_page') }}">新建问卷</a>
+                        {% else %}
+                            <a href="{{ url_for('student_dashboard') }}">问卷广场</a>
+                        {% endif %}
+                        <a href="{{ url_for('profile_page') }}">个人中心</a>
+                        <span class="user-chip">{{ current_user.name }}</span>
+                        <form class="inline-form" method="post" action="{{ url_for('logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="nav-logout" type="submit">退出</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ url_for('sign_in') }}">登录</a>
+                        <a class="nav-cta" href="{{ url_for('register_student_page') }}">注册参与</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
+
+        <main class="page {% block page_class %}{% endblock %}">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">智能化问卷调研系统 · 洞察每一份真实反馈</footer>
+    </div>
+</body>
+</html>

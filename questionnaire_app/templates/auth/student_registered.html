@@ -1,0 +1,16 @@
+{% extends "layouts/base.html" %}
+{% block title %}注册成功 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="confirmation card">
+    <div class="card-body">
+        <div class="confirmation-icon success" aria-hidden="true">✓</div>
+        <p class="eyebrow">账户已创建</p>
+        <h1>注册成功</h1>
+        <p class="lead">{{ student_account.email }} 已可登录。登录后即可浏览并参与开放问卷。</p>
+        <div class="button-row" style="justify-content:center">
+            <a class="btn" href="{{ url_for('sign_in') }}">去登录 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-secondary" href="{{ url_for('home') }}">返回首页</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

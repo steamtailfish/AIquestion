@@ -1,0 +1,136 @@
+# 智能化问卷调研系统
+
+一个基于 Flask、SQLite 和 DeepSeek 的问卷调研系统。参与者可自主注册、浏览并填写开放问卷；教师可创建问卷、查看答卷并生成结构化 AI 分析报告。
+
+## 功能概览
+
+- 参与者自主注册：无需教师开通账户，可选填手机号。
+- 邮箱或手机号登录：手机号采用中国大陆 11 位手机号规则。
+- 角色隔离：教师管理问卷与分析，参与者只能填写问卷。
+- 个人中心：维护邮箱、手机号、学校、生日、学号 / 工号、地区等资料。
+- 独立密码页：修改密码需输入原密码、新密码和确认新密码。
+- 问卷编辑：支持选择题、问答题、动态添加选项、删除未被作答的题目和预览问卷。
+- AI 分析：根据已提交答卷生成模块化洞察、行动建议和选择题统计图。
+- 安全措施：密码哈希、CSRF 防护、答卷原子提交、角色权限检查和 AI 请求频率限制。
+
+## 快速开始
+
+### 1. 安装依赖
+
+建议在独立的 Conda 或 Python 虚拟环境中运行：
+
+```powershell
+conda activate aiquestion
+python -m pip install -r requirements.txt
+```
+
+### 2. 配置系统
+
+将示例配置复制为本地配置文件：
+
+```powershell
+Copy-Item config.example.yaml config.yaml
+```
+
+至少设置一个 32 字符以上的会话密钥。生产环境推荐用环境变量保存密钥：
+
+```powershell
+$env:AIQUESTION_SECRET_KEY = "请替换为长度不少于32字符的随机密钥"
+```
+
+如需启用 AI 分析，再设置 DeepSeek 密钥：
+
+```powershell
+$env:DEEPSEEK_API_KEY = "你的 DeepSeek API Key"
+```
+
+不要把真实密钥写入 `config.example.yaml`，也不要提交本地的 `config.yaml`。
+
+### 3. 创建教师账户
+
+教师账户由本机管理员通过命令行创建，公开注册只能创建参与者账户：
+
+```powershell
+python -m flask --app run:application create-teacher
+```
+
+按提示输入教师姓名、邮箱和至少 12 个字符的密码。
+
+如需重置已有教师的密码：
+
+```powershell
+python -m flask --app run:application reset-teacher-password
+```
+
+### 4. 启动系统
+
+```powershell
+python run.py
+```
+
+默认访问地址为 <http://127.0.0.1:5000>。修改代码、模板或目录结构后，请停止旧进程并重新启动服务。
+
+## 使用说明
+
+### 参与者
+
+1. 在登录页选择“注册参与”。
+2. 填写姓名、邮箱和密码；手机号可不填。
+3. 使用邮箱或已绑定手机号登录。
+4. 在“问卷广场”选择问卷并提交答卷。同一账户对同一份问卷只能提交一次。
+5. 在“个人中心”补充或修改资料。手机号、学校、生日、学号 / 工号、地区均为选填。
+
+### 教师
+
+1. 使用管理员创建的教师账户登录。
+2. 在“新建问卷”创建标题和说明。
+3. 进入题目编辑页，持续添加选择题或问答题；选择题至少需要两个选项。
+4. 未收到答卷时可删除题目或整份问卷；收到答卷后题目会锁定，以保护历史数据。
+5. 在“查看答卷”中阅读匿名答卷，并在配置 AI 密钥后生成 AI 分析报告。
+
+## AI 分析配置
+
+AI 分析仅对教师开放，且问卷至少需要一份答卷。系统优先读取相同答卷数量下的缓存报告；产生新报告时会调用配置的 DeepSeek 兼容接口。
+
+| 配置项 | 作用 |
+| --- | --- |
+| `DEEPSEEK_API_KEY` | AI 分析必需的 API 密钥 |
+| `DEEPSEEK_BASE_URL` | 接口地址，默认 `https://api.deepseek.com` |
+| `DEEPSEEK_MODEL` | 模型名称，默认 `deepseek-chat` |
+| `AIQUESTION_ANALYSIS_COOLDOWN_SECONDS` | 未命中缓存时的请求间隔，默认 60 秒 |
+
+答卷文本会发送给配置的 AI 服务。使用前请取得必要的机构授权与参与者知情同意，避免在问答题中收集敏感个人信息。
+
+## 项目结构
+
+```text
+questionnaire_app/
+├─ application.py              # Flask 工厂与教师账户 CLI
+├─ configuration/              # YAML / 环境变量配置
+├─ domain/                     # SQLAlchemy 数据模型
+├─ persistence/                # SQLite 会话与兼容迁移
+├─ services/                   # 账户、问卷、AI 缓存业务规则
+├─ web/                        # 登录、个人中心、问卷、分析、错误页路由
+├─ templates/                  # 按功能分类的页面模板
+│  ├─ auth/ accounts/ surveys/ analysis/ errors/ layouts/
+└─ static/css/                 # 页面样式
+```
+
+根目录中的 `database.py`、`models.py`、`routes.py`、`settings.py`、`survey_service.py` 是兼容转发模块；新增代码应从对应的分层目录导入。
+
+## 配置与数据
+
+- 数据库默认保存到 `data/survey_system.db`，可用 `AIQUESTION_DATABASE` 修改路径。
+- 启动时会安全补齐缺少的列和唯一索引；若发现无法自动判断的重复数据，系统会停止并提示人工核对，不会擅自删除数据。
+- 生产 HTTPS 环境应设置 `AIQUESTION_SESSION_COOKIE_SECURE=true`。
+- 请定期备份 SQLite 数据库文件，不要把业务数据库提交到代码仓库。
+
+## 测试
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+测试覆盖账户权限、注册与登录、个人中心、密码修改、问卷提交、题目锁定、AI 分析以及旧数据库迁移。
+
+英文部署说明见 [README.md](README.md)。

@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+{% block title %}教师中心 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">教师工作台</p>
+        <h1>管理你的问卷调研</h1>
+        <p class="lead">创建问卷、完善题目、查看答卷，并按需生成分析报告。</p>
+    </div>
+    <a class="btn" href="{{ url_for('create_survey_page') }}">＋ 创建新问卷</a>
+</section>
+
+{% if surveys %}
+<section class="survey-grid" aria-label="问卷列表">
+    {% for survey in surveys %}
+    <article class="survey-card card">
+        <div class="card-topline">
+            <span class="badge">{{ survey.questions|length }} 道题目</span>
+            <span class="subtle" style="font-size:13px">#{{ survey.id }}</span>
+        </div>
+        <h2>{{ survey.title }}</h2>
+        <p>{{ survey.description or '暂未添加问卷说明。' }}</p>
+        <div class="action-row">
+            <a class="btn btn-secondary" href="{{ url_for('manage_questions', survey_id=survey.id) }}">编辑题目</a>
+            <a class="btn btn-secondary" href="{{ url_for('survey_preview', survey_id=survey.id) }}">预览</a>
+            <a class="btn" href="{{ url_for('student_answers', survey_id=survey.id) }}">查看答卷</a>
+            <a class="btn btn-danger" href="{{ url_for('delete_survey_confirmation', survey_id=survey.id) }}">删除</a>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<section class="empty-state card">
+    <div class="empty-icon" aria-hidden="true">□</div>
+    <h2>还没有问卷</h2>
+    <p>从第一份问卷开始，收集有价值的反馈。</p>
+    <a class="btn" href="{{ url_for('create_survey_page') }}">创建第一份问卷</a>
+</section>
+{% endif %}
+{% endblock %}

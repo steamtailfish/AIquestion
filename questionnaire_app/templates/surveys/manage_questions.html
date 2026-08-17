@@ -1,0 +1,182 @@
+{% extends "layouts/base.html" %}
+{% block title %}编辑问卷 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">第二步 · 问卷编辑</p>
+        <h1>完善问卷题目</h1>
+        <p class="lead">新题保存后会立即加入下方的问卷预览，并可继续在末尾添加下一题。</p>
+    </div>
+    <div class="action-row">
+        <a class="btn btn-secondary" href="{{ url_for('teacher_dashboard') }}">← 返回教师中心</a>
+        <a class="btn" href="{{ url_for('survey_preview', survey_id=survey.id) }}">预览问卷</a>
+    </div>
+</section>
+
+<section class="questionnaire editor-questionnaire" aria-label="{{ survey.title }} 的问卷编辑预览">
+    <header class="questionnaire-header editor-questionnaire-header">
+        <p class="eyebrow" style="color:#dbeafe">正在编辑的问卷</p>
+        <h1>{{ survey.title }}</h1>
+        <p>{{ survey.description or '暂未添加问卷说明。' }}</p>
+        <span class="editor-question-count">{{ survey.questions|length }} 道题目</span>
+    </header>
+
+    {% if survey.questions %}
+    <div class="editor-question-stack">
+        {% for question in survey.questions %}
+        <article class="answer-card card editor-answer-preview">
+            <div class="preview-question-topline">
+                <span class="question-number">问题 {{ loop.index }} / {{ survey.questions|length }}</span>
+                <form method="post" action="{{ url_for('delete_question_page', question_id=question.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="question-delete-button" type="submit" aria-label="删除第 {{ loop.index }} 题" title="删除此题" onclick="return confirm('确定删除这道题目吗？');">×</button>
+                </form>
+            </div>
+            <h2 class="preview-question-title">{{ question.content }}</h2>
+            {% if question.question_type == '选择题' %}
+            <div class="answer-options" aria-label="选择题预览">
+                {% for choice in (question.choices or '').split(',') if choice.strip() %}
+                <label class="answer-option preview-answer-option">
+                    <input type="radio" disabled>
+                    <span class="answer-option-text">{{ choice.strip() }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="field preview-text-answer">
+                <label class="field-label">参与者填写区域</label>
+                <textarea disabled placeholder="参与者将在这里填写回答"></textarea>
+            </div>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <section class="empty-state card editor-empty-state">
+        <div class="empty-icon" aria-hidden="true">✦</div>
+        <h2>从第一道题开始</h2>
+        <p>下方保存的题目会直接呈现在这里，形成最终问卷的样子。</p>
+    </section>
+    {% endif %}
+</section>
+
+{% if is_locked %}
+<section class="notice notice-warning" style="margin-top:24px">
+    <strong>题目已锁定</strong><br>
+    这份问卷已经收到答卷。为保证所有参与者面对相同的问题，不能再增添题目；请新建一份问卷继续调研。
+</section>
+{% else %}
+<section class="questionnaire editor-questionnaire question-builder-wrap" id="add-question">
+    <article class="answer-card card question-builder-card">
+        <span class="question-number">下一道题 · 将追加到问卷末尾</span>
+        <h2 class="preview-question-title">添加新题目</h2>
+        <p class="field-help">选择题可逐项添加选项；切换为问答题后，选项编辑器会自动隐藏。</p>
+        <form class="form-grid" method="post" id="question_form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="field">
+                <label for="content">问题内容</label>
+                <input id="content" type="text" name="content" required maxlength="2000" placeholder="请输入清晰、易回答的问题">
+            </div>
+            <div class="field">
+                <label for="question_type">题目类型</label>
+                <select id="question_type" name="question_type" required>
+                    <option value="选择题">选择题</option>
+                    <option value="问答题">问答题</option>
+                </select>
+            </div>
+            <div class="field choice-builder" id="choices_section">
+                <div class="choice-builder-heading">
+                    <label>选择题选项</label>
+                    <span class="field-help">至少保留两个选项</span>
+                </div>
+                <div class="choice-editor" id="choice_editor" aria-live="polite"></div>
+                <button class="btn btn-secondary choice-add-button" id="add_choice" type="button">
+                    ＋ 添加一个选项
+                </button>
+                <input id="choices" name="choices" type="hidden">
+            </div>
+            <div class="button-row">
+                <button class="btn" type="submit">保存题目并继续添加 <span aria-hidden="true">↓</span></button>
+                <a class="btn btn-secondary" href="{{ url_for('teacher_dashboard') }}">完成并返回</a>
+            </div>
+        </form>
+    </article>
+</section>
+{% endif %}
+
+{% if not is_locked %}
+<script>
+    const typeSelector = document.getElementById('question_type');
+    const choicesSection = document.getElementById('choices_section');
+    const choiceEditor = document.getElementById('choice_editor');
+    const addChoiceButton = document.getElementById('add_choice');
+    const choicesInput = document.getElementById('choices');
+    const questionForm = document.getElementById('question_form');
+
+    function refreshChoiceRows() {
+        const rows = [...choiceEditor.querySelectorAll('.choice-row')];
+        rows.forEach((row, index) => {
+            row.querySelector('.choice-index').textContent = `选项 ${index + 1}`;
+            row.querySelector('.choice-remove').disabled = rows.length <= 2;
+        });
+    }
+
+    function addChoice(value = '') {
+        const row = document.createElement('div');
+        row.className = 'choice-row';
+        const index = document.createElement('span');
+        index.className = 'choice-index';
+        const input = document.createElement('input');
+        input.className = 'choice-input';
+        input.type = 'text';
+        input.maxLength = 200;
+        input.placeholder = '请输入选项内容';
+        input.value = value;
+        const remove = document.createElement('button');
+        remove.className = 'choice-remove';
+        remove.type = 'button';
+        remove.textContent = '删除';
+        remove.addEventListener('click', () => {
+            if (choiceEditor.children.length > 2) {
+                row.remove();
+                refreshChoiceRows();
+            }
+        });
+        row.append(index, input, remove);
+        choiceEditor.append(row);
+        refreshChoiceRows();
+    }
+
+    function updateChoices() {
+        const isChoice = typeSelector.value === '选择题';
+        choicesSection.hidden = !isChoice;
+        choicesSection.setAttribute('aria-hidden', String(!isChoice));
+        addChoiceButton.disabled = !isChoice;
+        choiceEditor.querySelectorAll('.choice-input').forEach((input) => {
+            input.required = isChoice;
+            input.disabled = !isChoice;
+        });
+    }
+
+    addChoiceButton.addEventListener('click', () => addChoice());
+    questionForm.addEventListener('submit', (event) => {
+        if (typeSelector.value !== '选择题') {
+            choicesInput.value = '';
+            return;
+        }
+        const values = [...choiceEditor.querySelectorAll('.choice-input')].map((input) => input.value.trim());
+        if (values.some((value) => value.includes(','))) {
+            event.preventDefault();
+            window.alert('单个选项中不能包含英文逗号。');
+            return;
+        }
+        choicesInput.value = values.join(',');
+    });
+
+    addChoice();
+    addChoice();
+    typeSelector.addEventListener('change', updateChoices);
+    updateChoices();
+</script>
+{% endif %}
+{% endblock %}

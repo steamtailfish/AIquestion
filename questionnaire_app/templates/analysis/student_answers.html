@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+{% block title %}查看答卷 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">答卷中心 · {{ survey.title }}</p>
+        <h1>参与者反馈</h1>
+        <p class="lead">共 {{ answers_by_student|length }} 位参与者完成答卷。</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('teacher_dashboard') }}">← 返回教师中心</a>
+</section>
+
+{% if answers_by_student %}
+<aside class="ai-thinking-toast" id="ai_thinking_toast" role="status" aria-live="polite" hidden>
+    <span class="thinking-spinner" aria-hidden="true"><span></span></span>
+    <span><strong>AI Thinking</strong><small>正在阅读匿名答卷并整理洞察…</small></span>
+</aside>
+<form class="analysis-form" method="post" action="{{ url_for('analyze_survey', survey_id=survey.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><strong>生成 AI 分析</strong><br>匿名化后的答卷内容会发送至已配置的 AI 服务，用于生成教学改进建议。</p>
+    <button class="btn" type="submit">生成分析报告 <span aria-hidden="true">→</span></button>
+</form>
+<script>
+    const analysisForm = document.querySelector('.analysis-form');
+    const thinkingToast = document.getElementById('ai_thinking_toast');
+    if (analysisForm && thinkingToast) {
+        analysisForm.addEventListener('submit', () => {
+            thinkingToast.hidden = false;
+            const submitButton = analysisForm.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = 'AI 正在分析…';
+            }
+        });
+    }
+</script>
+{% endif %}
+
+{% if answers_by_student %}
+<section>
+    {% for student_id, student_data in answers_by_student.items() %}
+    <article class="answer-student card">
+        <h2><span class="avatar" aria-hidden="true">{{ student_data['name'][:1] }}</span>{{ student_data['name'] }}</h2>
+        <ul class="answer-list">
+            {% for answer in student_data['answers'] %}
+            <li><strong>{{ answer['question'] }}</strong>{{ answer['answer'] }}</li>
+            {% endfor %}
+        </ul>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<section class="empty-state card"><div class="empty-icon" aria-hidden="true">⌁</div><h2>还没有收到答卷</h2><p>问卷开放后，参与者的回答会显示在这里。</p></section>
+{% endif %}
+{% endblock %}
