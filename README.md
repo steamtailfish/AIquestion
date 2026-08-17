@@ -17,54 +17,62 @@ A Flask, SQLite, and DeepSeek questionnaire platform for open feedback collectio
 
 ## Quick start
 
-### 1. Install dependencies
+### 1. Create a Python 3.11 Conda environment
+
+The following commands use Bash (Linux, macOS, Git Bash, or WSL):
+
+```bash
+conda create -n aiquestion python=3.11 -y
+conda activate aiquestion
+```
+
+### 2. Install dependencies
 
 Use a dedicated Conda or Python virtual environment:
 
-```powershell
-conda activate aiquestion
+```bash
 python -m pip install -r requirements.txt
 ```
 
-### 2. Configure the application
+### 3. Configure the application
 
 Create a local configuration file from the safe example:
 
-```powershell
-Copy-Item config.example.yaml config.yaml
+```bash
+cp config.example.yaml config.yaml
 ```
 
 Set a strong session secret of at least 32 characters. Environment variables are recommended for deployment:
 
-```powershell
-$env:AIQUESTION_SECRET_KEY = "replace-with-a-unique-random-secret-of-at-least-32-characters"
+```bash
+export AIQUESTION_SECRET_KEY="replace-with-a-unique-random-secret-of-at-least-32-characters"
 ```
 
 To enable AI analysis, also configure a DeepSeek API key:
 
-```powershell
-$env:DEEPSEEK_API_KEY = "your-deepseek-api-key"
+```bash
+export DEEPSEEK_API_KEY="your-deepseek-api-key"
 ```
 
 Do not place real credentials in `config.example.yaml` or commit a local `config.yaml` file.
 
-### 3. Create a teacher account
+### 4. Create a teacher account
 
 Public registration intentionally creates only participant accounts. Create teacher accounts on the trusted local machine:
 
-```powershell
+```bash
 python -m flask --app run:application create-teacher
 ```
 
 The command requests a teacher name, email address, and password of at least 12 characters. To reset a legacy teacher password:
 
-```powershell
+```bash
 python -m flask --app run:application reset-teacher-password
 ```
 
-### 4. Run the application
+### 5. Run the application
 
-```powershell
+```bash
 python run.py
 ```
 
@@ -135,7 +143,7 @@ New code should import from the focused modules above. The root compatibility fa
 
 ## Tests
 
-```powershell
+```bash
 python -m unittest discover -s tests -v
 ```
 

@@ -15,42 +15,50 @@
 
 ## 快速开始
 
-### 1. 安装依赖
+### 1. 创建 Python 3.11 Conda 环境
+
+以下命令适用于 Bash（Linux、macOS、Git Bash 或 WSL）：
+
+```bash
+conda create -n aiquestion python=3.11 -y
+conda activate aiquestion
+```
+
+### 2. 安装依赖
 
 建议在独立的 Conda 或 Python 虚拟环境中运行：
 
-```powershell
-conda activate aiquestion
+```bash
 python -m pip install -r requirements.txt
 ```
 
-### 2. 配置系统
+### 3. 配置系统
 
 将示例配置复制为本地配置文件：
 
-```powershell
-Copy-Item config.example.yaml config.yaml
+```bash
+cp config.example.yaml config.yaml
 ```
 
 至少设置一个 32 字符以上的会话密钥。生产环境推荐用环境变量保存密钥：
 
-```powershell
-$env:AIQUESTION_SECRET_KEY = "请替换为长度不少于32字符的随机密钥"
+```bash
+export AIQUESTION_SECRET_KEY="请替换为长度不少于32字符的随机密钥"
 ```
 
 如需启用 AI 分析，再设置 DeepSeek 密钥：
 
-```powershell
-$env:DEEPSEEK_API_KEY = "你的 DeepSeek API Key"
+```bash
+export DEEPSEEK_API_KEY="你的 DeepSeek API Key"
 ```
 
 不要把真实密钥写入 `config.example.yaml`，也不要提交本地的 `config.yaml`。
 
-### 3. 创建教师账户
+### 4. 创建教师账户
 
 教师账户由本机管理员通过命令行创建，公开注册只能创建参与者账户：
 
-```powershell
+```bash
 python -m flask --app run:application create-teacher
 ```
 
@@ -58,13 +66,13 @@ python -m flask --app run:application create-teacher
 
 如需重置已有教师的密码：
 
-```powershell
+```bash
 python -m flask --app run:application reset-teacher-password
 ```
 
-### 4. 启动系统
+### 5. 启动系统
 
-```powershell
+```bash
 python run.py
 ```
 
@@ -127,7 +135,7 @@ questionnaire_app/
 
 ## 测试
 
-```powershell
+```bash
 python -m unittest discover -s tests -v
 ```
 

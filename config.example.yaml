@@ -4,7 +4,7 @@ application:
   port: 5000
   debug: false
   # Prefer AIQUESTION_SECRET_KEY in deployment. Must be at least 32 characters.
-  secret_key: ""
+  secret_key: "your-secret-key-here"
   # True is required for HTTPS deployment; false is only for local HTTP development.
   session_cookie_secure: false
   max_request_bytes: 1048576
@@ -14,7 +14,7 @@ database:
 
 ai:
   # Prefer DEEPSEEK_API_KEY in deployment.
-  api_key: ""
+  api_key: "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
   base_url: "https://api.deepseek.com"
   model: "deepseek-chat"
   analysis_cooldown_seconds: 60
