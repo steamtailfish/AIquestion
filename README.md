@@ -78,6 +78,35 @@ python run.py
 
 Open <http://127.0.0.1:5000>. Stop and restart the Flask process after changing Python modules, templates, or static assets.
 
+## One-command demo data
+
+Before a local demonstration, populate the currently configured database with sample data:
+
+```bash
+python scripts/seed_demo_data.py
+```
+
+The script creates one teacher, 12 participants, three surveys, 36 completed survey submissions, and 144 answers. It prints the local demo credentials:
+
+| Account | Email / mobile number | Password |
+| --- | --- | --- |
+| Demo teacher | `demo.teacher@aiquestion.local` | `DemoPassword!2026` |
+| Demo student (participant) | `demo.participant01@aiquestion.local` or `13900000001` | `DemoPassword!2026` |
+
+The script is idempotent: it only adds missing demo records and never deletes or overwrites existing accounts, surveys, or answers. These credentials are public demo credentials for local development only and must never be used in production.
+
+## One-command reset of the current database
+
+> **Warning: this operation is permanent.** Stop the Flask server first and back up `data/survey_system.db` if the data must be retained.
+
+The command below permanently deletes the SQLite database selected by `config.yaml` or `AIQUESTION_DATABASE`, together with its WAL, SHM, and journal sidecar files:
+
+```bash
+python scripts/reset_database.py --confirm
+```
+
+The `--confirm` flag is intentionally required to prevent accidental deletion. The next `python run.py` creates an empty schema automatically; run `python scripts/seed_demo_data.py` afterwards when demonstration data is needed.
+
 ## How to use the system
 
 ### Participants
@@ -140,6 +169,8 @@ config.example.yaml                 # Shareable configuration template without s
 ```
 
 New code should import from the focused modules above. The root compatibility facades preserve older scripts and extensions while they migrate.
+
+The project-root `scripts/seed_demo_data.py` script creates local demonstration data. `scripts/reset_database.py` resets the explicitly configured local database after confirmation.
 
 ## Tests
 

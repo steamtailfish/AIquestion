@@ -78,6 +78,35 @@ python run.py
 
 默认访问地址为 <http://127.0.0.1:5000>。修改代码、模板或目录结构后，请停止旧进程并重新启动服务。
 
+## 一键创建演示数据
+
+首次演示前，可使用以下命令向当前配置的数据库补充演示数据：
+
+```bash
+python scripts/seed_demo_data.py
+```
+
+脚本会创建 1 个教师账户、12 个参与者账户、3 份问卷、36 份答卷和 144 条回答，并在终端打印登录信息：
+
+| 账户 | 登录邮箱 / 手机号 | 密码 |
+| --- | --- | --- |
+| 演示教师 | `demo.teacher@aiquestion.local` | `DemoPassword!2026` |
+| 演示学生（参与者） | `demo.participant01@aiquestion.local` 或 `13900000001` | `DemoPassword!2026` |
+
+脚本可重复运行：它只补齐缺失的演示记录，不会删除或覆盖现有账户、问卷和答卷。演示密码是公开测试密码，仅限本地功能展示，不能用于生产环境。
+
+## 一键重置当前数据库
+
+> **警告：此操作不可恢复。** 请先停止 Flask 服务，并在需要保留数据时先备份 `data/survey_system.db`。
+
+以下命令会永久删除当前 `config.yaml` 或 `AIQUESTION_DATABASE` 所指向的 SQLite 数据库，以及该数据库的 WAL、SHM、Journal 辅助文件：
+
+```bash
+python scripts/reset_database.py --confirm
+```
+
+`--confirm` 是防止误删所需的显式确认参数。删除后下一次执行 `python run.py` 会自动创建空数据库结构；需要演示数据时，再运行 `python scripts/seed_demo_data.py`。
+
 ## 使用说明
 
 ### 参与者
@@ -125,6 +154,8 @@ questionnaire_app/
 ```
 
 根目录中的 `database.py`、`models.py`、`routes.py`、`settings.py`、`survey_service.py` 是兼容转发模块；新增代码应从对应的分层目录导入。
+
+项目根目录的 `scripts/seed_demo_data.py` 用于创建本地演示数据，`scripts/reset_database.py` 用于明确确认后的本地数据库重置。
 
 ## 配置与数据
 
