@@ -1,0 +1,74 @@
+[
+  {
+    "title": "【演示】课程学习体验调研",
+    "description": "用于展示课程学习体验、选择题统计和 AI 教学建议。",
+    "questions": [
+      {
+        "content": "你认为本课程的学习节奏如何？",
+        "question_type": "选择题",
+        "choices": "偏快,合适,偏慢"
+      },
+      {
+        "content": "课程资料对理解知识点的帮助程度如何？",
+        "question_type": "选择题",
+        "choices": "很有帮助,比较有帮助,需要改进"
+      },
+      {
+        "content": "你最希望课程增加哪些学习支持？",
+        "question_type": "问答题"
+      },
+      {
+        "content": "请分享一次让你印象深刻的课堂体验。",
+        "question_type": "问答题"
+      }
+    ]
+  },
+  {
+    "title": "【演示】校园服务满意度调研",
+    "description": "用于展示多维度服务反馈和改进建议。",
+    "questions": [
+      {
+        "content": "你对校园图书馆服务的总体评价是？",
+        "question_type": "选择题",
+        "choices": "满意,一般,需要改进"
+      },
+      {
+        "content": "你对线上办事流程的体验是？",
+        "question_type": "选择题",
+        "choices": "便捷,可以接受,不够清晰"
+      },
+      {
+        "content": "目前最希望优先改善哪一项校园服务？",
+        "question_type": "问答题"
+      },
+      {
+        "content": "你认为学校可以如何更好地收集学生意见？",
+        "question_type": "问答题"
+      }
+    ]
+  },
+  {
+    "title": "【演示】职业发展支持需求调研",
+    "description": "用于展示职业规划、实践机会和个性化支持需求。",
+    "questions": [
+      {
+        "content": "你目前对职业方向的了解程度如何？",
+        "question_type": "选择题",
+        "choices": "很清楚,有初步想法,还不明确"
+      },
+      {
+        "content": "你更希望获得哪类职业发展支持？",
+        "question_type": "选择题",
+        "choices": "行业分享,实习机会,一对一咨询"
+      },
+      {
+        "content": "请描述你当前最关心的职业发展问题。",
+        "question_type": "问答题"
+      },
+      {
+        "content": "你希望学校在未来半年提供哪些活动？",
+        "question_type": "问答题"
+      }
+    ]
+  }
+]

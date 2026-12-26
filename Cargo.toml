@@ -1,0 +1,37 @@
+[package]
+name = "aiquestion"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
+cookie = { version = "0.18", features = ["signed", "key-expansion"] }
+hex = "0.4"
+minijinja = { version = "2", features = ["json", "preserve_order"] }
+pbkdf2 = "0.12"
+rand = "0.8"
+reqwest = { version = "0.12", features = ["blocking", "json"] }
+rpassword = "7"
+rusqlite = { version = "0.37", features = ["bundled"] }
+scrypt = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_urlencoded = "0.7"
+serde_yaml_ng = "0.10"
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync"] }
+
+[dev-dependencies]
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.dev.package.scrypt]
+opt-level = 3
+[profile.dev.package.salsa20]
+opt-level = 3

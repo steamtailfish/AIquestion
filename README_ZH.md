@@ -1,195 +1,116 @@
 <div align="center">
-
-# 智能化问卷调研系统
-
-**开放反馈问卷 · 结构化 AI 分析**
-
-![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite&logoColor=white) ![DeepSeek](https://img.shields.io/badge/AI-DeepSeek-6E57E0?logoColor=white)
-
+  <img src="static/mark.svg" width="64" height="64" alt="">
+  <h1>AIQuestion</h1>
+  <p><strong>面向课堂的自托管问卷系统，支持答卷统计与 AI 分析</strong></p>
+  <p>Rust &nbsp;·&nbsp; Axum &nbsp;·&nbsp; SQLite &nbsp;·&nbsp; MiniJinja</p>
+  <p><a href="README.md">English</a> &nbsp;·&nbsp; <strong>简体中文</strong> &nbsp;·&nbsp; <a href="README_zh-HK.md">繁體中文（香港）</a> &nbsp;·&nbsp; <a href="README_ja.md">日本語</a> &nbsp;·&nbsp; <a href="README_fr.md">Français</a> &nbsp;·&nbsp; <a href="README_ru.md">Русский</a> &nbsp;·&nbsp; <a href="README_de.md">Deutsch</a></p>
 </div>
 
+![教师工作台，展示问卷、答卷数量和锁定状态](docs/images/dashboard.png)
+
+教师可以用 AIQuestion 收集课后反馈，逐份阅读回答，了解学生在哪些环节需要帮助。参与者用手机或电脑打开网页即可填写。
+
+- **设计问卷**　组合单选题和问答题，逐项添加选项，预览填写效果。收到第一份答卷后，题目自动锁定。
+- **参与调研**　使用邮箱注册，可绑定中国大陆手机号登录。填写时实时显示进度，每人每份问卷只能提交一次，所有回答在同一事务中保存。
+- **查看反馈**　按标题搜索问卷，查看答卷数量和提交详情。教师可以看到参与者姓名。
+
+<details>
+<summary>查看登录页和手机端问卷</summary>
+
+![登录页](docs/images/login.png)
+
 <p align="center">
-  <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-0A66C2?style=for-the-badge"></a>
-  <a href="README_ZH.md"><img alt="简体中文" src="https://img.shields.io/badge/简体中文-DE2910?style=for-the-badge"></a>
-  <a href="README_zh-HK.md"><img alt="繁體中文（香港）" src="https://img.shields.io/badge/繁體中文（香港）-9C27B0?style=for-the-badge"></a>
-  <a href="README_ja.md"><img alt="日本語" src="https://img.shields.io/badge/日本語-BC002D?style=for-the-badge"></a>
-  <a href="README_fr.md"><img alt="Français" src="https://img.shields.io/badge/Français-0055A4?style=for-the-badge"></a>
-  <a href="README_ru.md"><img alt="Русский" src="https://img.shields.io/badge/Русский-0039A6?style=for-the-badge"></a>
-  <a href="README_de.md"><img alt="Deutsch" src="https://img.shields.io/badge/Deutsch-FFCE00?style=for-the-badge"></a>
+  <img src="docs/images/library.png" alt="手机端问卷广场" width="38%">
+  &nbsp;&nbsp;
+  <img src="docs/images/survey.png" alt="手机端填写问卷" width="38%">
 </p>
 
----
+</details>
 
-一个基于 Flask、SQLite 和 DeepSeek 的问卷调研系统。参与者可自主注册、浏览并填写开放问卷；教师可创建问卷、查看答卷并生成结构化 AI 分析报告。
+<details>
+<summary>查看分析报告示例（AI 内容为模拟数据）</summary>
 
-## 功能概览
+![查看分析报告示例（AI 内容为模拟数据）](docs/images/report.png)
 
-- 参与者自主注册：无需教师开通账户，可选填手机号。
-- 邮箱或手机号登录：手机号采用中国大陆 11 位手机号规则。
-- 角色隔离：教师管理问卷与分析，参与者只能填写问卷。
-- 个人中心：维护邮箱、手机号、学校、生日、学号 / 工号、地区等资料。
-- 独立密码页：修改密码需输入原密码、新密码和确认新密码。
-- 问卷编辑：支持选择题、问答题、动态添加选项、删除未被作答的题目和预览问卷。
-- AI 分析：根据已提交答卷生成模块化洞察、行动建议和选择题统计图。
-- 安全措施：密码哈希、CSRF 防护、答卷原子提交、角色权限检查和 AI 请求频率限制。
+</details>
 
-## 快速开始
+## 本地体验
 
-### 1. 创建 Python 3.11 Conda 环境
+安装 [Rust 稳定版和 Cargo](https://rustup.rs/) 以及 OpenSSL。在项目根目录用 Bash 或 Zsh 运行以下命令。演示使用独立的 SQLite 文件，并关闭外部 AI 请求。
 
-以下命令适用于 Bash（Linux、macOS、Git Bash 或 WSL）：
+在 Debian 或 Ubuntu 上编译还需要 C 编译器、`pkg-config` 和 `libssl-dev`。
 
 ```bash
-conda create -n aiquestion python=3.11 -y
-conda activate aiquestion
+(
+  export AIQUESTION_HOST=127.0.0.1 AIQUESTION_PORT=5000
+  export AIQUESTION_DATABASE=data/demo.db
+  export AIQUESTION_SECRET_KEY="$(openssl rand -hex 32)"
+  export DEEPSEEK_API_KEY=""
+  cargo run --locked -- seed-demo-data && cargo run --locked -- serve
+)
 ```
 
-### 2. 安装依赖
+**[http://127.0.0.1:5000](http://127.0.0.1:5000)**
 
-建议在独立的 Conda 或 Python 虚拟环境中运行：
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 3. 配置系统
-
-将示例配置复制为本地配置文件：
-
-```bash
-cp config.example.yaml config.yaml
-```
-
-至少设置一个 32 字符以上的会话密钥。生产环境推荐用环境变量保存密钥：
-
-```bash
-export AIQUESTION_SECRET_KEY="请替换为长度不少于32字符的随机密钥"
-```
-
-如需启用 AI 分析，再设置 DeepSeek 密钥：
-
-```bash
-export DEEPSEEK_API_KEY="你的 DeepSeek API Key"
-```
-
-不要把真实密钥写入 `config.example.yaml`，也不要提交本地的 `config.yaml`。
-
-### 4. 创建教师账户
-
-教师账户由本机管理员通过命令行创建，公开注册只能创建参与者账户：
-
-```bash
-python -m flask --app run:application create-teacher
-```
-
-按提示输入教师姓名、邮箱和至少 12 个字符的密码。
-
-如需重置已有教师的密码：
-
-```bash
-python -m flask --app run:application reset-teacher-password
-```
-
-### 5. 启动系统
-
-```bash
-python run.py
-```
-
-默认访问地址为 <http://127.0.0.1:5000>。修改代码、模板或目录结构后，请停止旧进程并重新启动服务。
-
-## 一键创建演示数据
-
-首次演示前，可使用以下命令向当前配置的数据库补充演示数据：
-
-```bash
-python scripts/seed_demo_data.py
-```
-
-脚本会创建 1 个教师账户、12 个参与者账户、3 份问卷、36 份答卷和 144 条回答，并在终端打印登录信息：
-
-| 账户 | 登录邮箱 / 手机号 | 密码 |
+| 角色 | 邮箱或手机号 | 密码 |
 | --- | --- | --- |
-| 演示教师 | `demo.teacher@aiquestion.local` | `DemoPassword!2026` |
-| 演示学生（参与者） | `demo.participant01@aiquestion.local` 或 `13900000001` | `DemoPassword!2026` |
+| 教师 | `demo.teacher@aiquestion.local` | `DemoPassword!2026` |
+| 参与者 | `demo.participant01@aiquestion.local` / `13900000001` | `DemoPassword!2026` |
 
-脚本可重复运行：它只补齐缺失的演示记录，不会删除或覆盖现有账户、问卷和答卷。演示密码是公开测试密码，仅限本地功能展示，不能用于生产环境。
+首次运行会创建 1 名教师、12 名参与者、3 份问卷和 36 份答卷。再次运行只补齐缺失的演示记录。以上公开账号仅供本机体验。
 
-## 一键重置当前数据库
+建议先用教师账号打开「查看答卷」。演示参与者已完成全部问卷，想体验填写流程可以退出后点「注册参与」，新建一个账号。按 `Ctrl+C` 停止演示。
 
-> **警告：此操作不可恢复。** 请先停止 Flask 服务，并在需要保留数据时先备份 `data/survey_system.db`。
+## 创建自己的问卷
 
-以下命令会永久删除当前 `config.yaml` 或 `AIQUESTION_DATABASE` 所指向的 SQLite 数据库，以及该数据库的 WAL、SHM、Journal 辅助文件：
+将 [`config.example.yaml`](config.example.yaml) 复制为 `config.yaml`。运行 `openssl rand -hex 32` 生成随机密钥，将结果用引号包起来填入 `application.secret_key`，或设置环境变量 `AIQUESTION_SECRET_KEY`。重启时复用同一密钥，不要将它提交到仓库。
+
+在项目根目录执行以下命令。创建教师时按提示输入姓名、邮箱和至少 12 个字符的密码。网页注册只能创建参与者账户。
 
 ```bash
-python scripts/reset_database.py --confirm
+cargo build --release --locked
+./target/release/aiquestion create-teacher
+./target/release/aiquestion serve
 ```
 
-`--confirm` 是防止误删所需的显式确认参数。删除后下一次执行 `python run.py` 会自动创建空数据库结构；需要演示数据时，再运行 `python scripts/seed_demo_data.py`。
+程序内嵌页面模板和静态资源，修改后需要重新编译。部署到 HTTPS 环境时，由反向代理处理 TLS，并设置 `AIQUESTION_SESSION_COOKIE_SECURE=true`。升级前请备份数据库。
 
-## 使用说明
+## AI 分析（可选）
 
-### 参与者
+设置 `DEEPSEEK_API_KEY` 并重启服务。收到答卷后，教师可进入「查看答卷」，点击「生成分析报告」。系统在本地统计每个选项的人数，模型负责归纳反馈、提出改进措施和学生支持建议。回答条数不变时，系统优先使用已缓存的结构化报告。每位教师发起新分析请求时都有冷却时间。
 
-1. 在登录页选择“注册参与”。
-2. 填写姓名、邮箱和密码；手机号可不填。
-3. 使用邮箱或已绑定手机号登录。
-4. 在“问卷广场”选择问卷并提交答卷。同一账户对同一份问卷只能提交一次。
-5. 在“个人中心”补充或修改资料。手机号、学校、生日、学号 / 工号、地区均为选填。
+配置的 AI 服务会收到问卷标题、说明、题目和回答文本。系统不会附加账户资料，但参与者可能在自由回答中写入身份信息。请先征得参与者同意，并避免收集敏感内容。
 
-### 教师
+## 配置参考
 
-1. 使用管理员创建的教师账户登录。
-2. 在“新建问卷”创建标题和说明。
-3. 进入题目编辑页，持续添加选择题或问答题；选择题至少需要两个选项。
-4. 未收到答卷时可删除题目或整份问卷；收到答卷后题目会锁定，以保护历史数据。
-5. 在“查看答卷”中阅读匿名答卷，并在配置 AI 密钥后生成 AI 分析报告。
+环境变量优先于 YAML。相对路径以程序启动时的工作目录为准。
 
-## AI 分析配置
-
-AI 分析仅对教师开放，且问卷至少需要一份答卷。系统优先读取相同答卷数量下的缓存报告；产生新报告时会调用配置的 DeepSeek 兼容接口。
-
-| 配置项 | 作用 |
+| 环境变量 | 默认值 |
 | --- | --- |
-| `DEEPSEEK_API_KEY` | AI 分析必需的 API 密钥 |
-| `DEEPSEEK_BASE_URL` | 接口地址，默认 `https://api.deepseek.com` |
-| `DEEPSEEK_MODEL` | 模型名称，默认 `deepseek-chat` |
-| `AIQUESTION_ANALYSIS_COOLDOWN_SECONDS` | 未命中缓存时的请求间隔，默认 60 秒 |
+| `AIQUESTION_CONFIG_FILE` | [`config.yaml`](config.example.yaml) |
+| `AIQUESTION_DATABASE` | `data/survey_system.db` |
+| `AIQUESTION_HOST` / `AIQUESTION_PORT` | `127.0.0.1` / `5000` |
+| `AIQUESTION_SECRET_KEY` | 启动服务时必填，至少 32 个字符 |
+| `AIQUESTION_SESSION_COOKIE_SECURE` | `false` |
+| `AIQUESTION_MAX_REQUEST_BYTES` | `1048576` (1 MiB) |
+| `DEEPSEEK_API_KEY` | 未启用 |
+| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` |
+| `DEEPSEEK_MODEL` | `deepseek-chat` |
+| `AIQUESTION_ANALYSIS_COOLDOWN_SECONDS` | `60` s |
 
-答卷文本会发送给配置的 AI 服务。使用前请取得必要的机构授权与参与者知情同意，避免在问答题中收集敏感个人信息。
+## 账户与数据管理
 
-## 项目结构
+运行 `./target/release/aiquestion reset-teacher-password` 重置教师密码。使用 `./target/release/aiquestion --help` 查看全部命令。
 
-```text
-questionnaire_app/
-├─ application.py              # Flask 工厂与教师账户 CLI
-├─ configuration/              # YAML / 环境变量配置
-├─ domain/                     # SQLAlchemy 数据模型
-├─ persistence/                # SQLite 会话与兼容迁移
-├─ services/                   # 账户、问卷、AI 缓存业务规则
-├─ web/                        # 登录、个人中心、问卷、分析、错误页路由
-├─ templates/                  # 按功能分类的页面模板
-│  ├─ auth/ accounts/ surveys/ analysis/ errors/ layouts/
-└─ static/css/                 # 页面样式
-```
+> [!WARNING]
+> 删除问卷会同时删除关联答卷和报告。若要永久删除当前配置的整个数据库和 SQLite 辅助文件，请先停止服务、核对路径并备份，再运行 `./target/release/aiquestion reset-database --confirm`。
 
-根目录中的 `database.py`、`models.py`、`routes.py`、`settings.py`、`survey_service.py` 是兼容转发模块；新增代码应从对应的分层目录导入。
+## 开发与测试
 
-项目根目录的 `scripts/seed_demo_data.py` 用于创建本地演示数据，`scripts/reset_database.py` 用于明确确认后的本地数据库重置。
-
-## 配置与数据
-
-- 数据库默认保存到 `data/survey_system.db`，可用 `AIQUESTION_DATABASE` 修改路径。
-- 启动时会安全补齐缺少的列和唯一索引；若发现无法自动判断的重复数据，系统会停止并提示人工核对，不会擅自删除数据。
-- 生产 HTTPS 环境应设置 `AIQUESTION_SESSION_COOKIE_SECURE=true`。
-- 请定期备份 SQLite 数据库文件，不要把业务数据库提交到代码仓库。
-
-## 测试
+可从 [HTTP 路由](src/web/mod.rs)、[问卷规则](src/surveys.rs)、[分析服务](src/analysis.rs) 和 [数据库结构](src/schema.sql) 开始阅读代码。测试使用临时数据库和本地模拟 AI 接口，无需 API 密钥。
 
 ```bash
-python -m unittest discover -s tests -v
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
 ```
-
-测试覆盖账户权限、注册与登录、个人中心、密码修改、问卷提交、题目锁定、AI 分析以及旧数据库迁移。
-
-英文部署说明见 [README.md](README.md)。

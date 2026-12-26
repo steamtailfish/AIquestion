@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#086954">
+    <title>{% block title %}智能化问卷调研系统{% endblock %}</title>
+    <link rel="icon" href="/static/mark.svg">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="AIQuestion 智能问卷首页">
+                <img src="/static/mark.svg" width="36" height="36" alt="">AIQuestion
+            </a>
+            <nav class="site-nav" aria-label="主导航">
+            {% if current_user %}
+                {% if current_user.role == 'teacher' %}
+                <a href="/teacher_index">教师中心</a>
+                <a href="/create_survey">新建问卷</a>
+                {% else %}
+                <a href="/student_index">问卷广场</a>
+                {% endif %}
+                <a href="/profile" class="profile-link"><span class="avatar">{{ current_user.name[:1] }}</span><span>个人中心</span></a>
+                <form method="post" action="/logout">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="nav-logout" type="submit">退出</button>
+                </form>
+            {% else %}
+                <a href="/login">登录</a>
+                <a class="nav-cta" href="/register">注册参与</a>
+            {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="page {% block page_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">AIQuestion <span>·</span> 智能化问卷调研系统</footer>
+    <script>
+        for (const link of document.querySelectorAll('.site-nav a')) {
+            if (link.pathname === location.pathname) link.setAttribute('aria-current', 'page');
+        }
+        for (const input of document.querySelectorAll('input[type="password"]')) {
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'reveal';
+            toggle.setAttribute('aria-label', '显示密码');
+            toggle.setAttribute('aria-pressed', 'false');
+            toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>';
+            toggle.addEventListener('click', () => {
+                input.type = input.type === 'password' ? 'text' : 'password';
+                toggle.setAttribute('aria-pressed', String(input.type === 'text'));
+            });
+            const wrap = document.createElement('div');
+            wrap.className = 'password-wrap';
+            input.before(wrap);
+            wrap.append(input, toggle);
+        }
+        const dialog = document.querySelector('[role="alertdialog"]');
+        if (dialog) {
+            dialog.querySelector('button').focus();
+            dialog.addEventListener('keydown', event => {
+                if (event.key === 'Escape') dialog.remove();
+                if (event.key === 'Tab') event.preventDefault();
+            });
+        }
+    </script>
+</body>
+</html>

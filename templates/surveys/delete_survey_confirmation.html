@@ -1,0 +1,18 @@
+{% extends "layouts/base.html" %}
+{% block title %}确认删除 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="confirmation card">
+    <div class="card-body">
+        <div class="confirmation-icon danger" aria-hidden="true">!</div>
+        <p class="eyebrow" style="color:var(--danger)">不可撤销操作</p>
+        <h1>确认删除问卷？</h1>
+        <p class="lead">将永久删除《{{ survey.title }}》及其题目、答卷和分析缓存。</p>
+        <div class="notice notice-danger" style="margin-top:24px">请确认已完成必要的数据导出。删除后无法恢复。</div>
+        <form method="post" class="button-row" style="justify-content:center; margin-top:24px">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-danger" type="submit">确认永久删除</button>
+            <a class="btn btn-secondary" href="/teacher_index">← 取消并返回</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

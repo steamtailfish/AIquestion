@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ survey.title }} · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="questionnaire">
+    <header class="questionnaire-header">
+        <p class="eyebrow" style="color:#dbeafe">参与问卷</p>
+        <h1>{{ survey.title }}</h1>
+        <p>{{ survey.description or '请认真阅读每一道题目后作答。' }}</p>
+    </header>
+
+    {% if survey.questions %}
+    <div class="completion"><progress value="0" max="{{ survey.questions|length }}"></progress><span aria-live="polite">已答 0 / {{ survey.questions|length }}</span></div>
+    <form method="post" id="answers">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% for question in survey.questions %}
+        <fieldset class="answer-card card">
+            <legend><span class="question-number">问题 {{ loop.index }} / {{ survey.questions|length }}</span>{{ question.content }}</legend>
+            {% if question.question_type == '选择题' %}
+                <div class="answer-options">
+                    {% for choice in question.choices %}
+                    <label class="answer-option">
+                        <input type="radio" name="answer_{{ question.id }}" value="{{ choice }}" required>
+                        <span class="answer-option-text">{{ choice }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="field">
+                    <label class="field-label" for="answer_{{ question.id }}">你的回答</label>
+                    <textarea id="answer_{{ question.id }}" name="answer_{{ question.id }}" required maxlength="5000" placeholder="请输入你的真实想法"></textarea>
+                </div>
+            {% endif %}
+        </fieldset>
+        {% endfor %}
+        <div class="notice notice-info">提交后无法修改，请确认所有回答准确无误。</div>
+        <div class="button-row">
+            <button class="btn btn-success" type="submit">提交问卷 <span aria-hidden="true">✓</span></button>
+            <a class="btn btn-secondary" href="/student_index">← 返回问卷广场</a>
+        </div>
+    </form>
+    <script>
+        const progress = document.querySelector('progress');
+        function countAnswers() {
+            const fields = new FormData(document.getElementById('answers'));
+            progress.value = [...fields].filter(([key, value]) => key.startsWith('answer_') && value.trim()).length;
+            progress.nextElementSibling.textContent = '已答 ' + progress.value + ' / ' + progress.max;
+        }
+        document.getElementById('answers').addEventListener('input', countAnswers);
+        window.addEventListener('pageshow', countAnswers);
+    </script>
+    {% else %}
+    <section class="empty-state card"><h2>这份问卷还没有题目</h2><p>请返回问卷广场选择其他问卷。</p><a class="btn btn-secondary" href="/student_index">← 返回问卷广场</a></section>
+    {% endif %}
+</section>
+{% endblock %}

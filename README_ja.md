@@ -1,199 +1,116 @@
 <div align="center">
-
-# AI アンケートシステム
-
-**自由回答アンケート · 構造化 AI 分析**
-
-![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite&logoColor=white) ![DeepSeek](https://img.shields.io/badge/AI-DeepSeek-6E57E0?logoColor=white)
-
+  <img src="static/mark.svg" width="64" height="64" alt="">
+  <h1>AIQuestion</h1>
+  <p><strong>授業の感想を集めて分析できるセルフホスト型アンケート</strong></p>
+  <p>Rust &nbsp;·&nbsp; Axum &nbsp;·&nbsp; SQLite &nbsp;·&nbsp; MiniJinja</p>
+  <p><a href="README.md">English</a> &nbsp;·&nbsp; <a href="README_ZH.md">简体中文</a> &nbsp;·&nbsp; <a href="README_zh-HK.md">繁體中文（香港）</a> &nbsp;·&nbsp; <strong>日本語</strong> &nbsp;·&nbsp; <a href="README_fr.md">Français</a> &nbsp;·&nbsp; <a href="README_ru.md">Русский</a> &nbsp;·&nbsp; <a href="README_de.md">Deutsch</a></p>
 </div>
 
+![教員用ダッシュボードと回答数](docs/images/dashboard.png)
+
+授業後の感想を集め、回答を一人ずつ読んだり、選択肢別の集計を確認したりできます。パソコンとスマートフォンに対応しています。画面の表示言語は簡体字中国語です。
+
+- **作成**　単一選択式と自由記述式の設問を組み合わせてプレビューできます。最初の回答を受け取ると設問がロックされます。
+- **回答**　参加者はメールアドレスで登録し、中国本土の携帯電話番号もログインに使えます。回答の進捗が表示され、送信時には全項目が 1 回のトランザクションで保存されます。送信は各アンケートにつき 1 人 1 回です。
+- **確認**　教員はタイトルで検索し、回答数、参加者名、回答の詳細を確認できます。
+
+<details>
+<summary>ログイン画面とスマートフォンでの回答画面</summary>
+
+![ログイン](docs/images/login.png)
+
 <p align="center">
-  <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-0A66C2?style=for-the-badge"></a>
-  <a href="README_ZH.md"><img alt="简体中文" src="https://img.shields.io/badge/简体中文-DE2910?style=for-the-badge"></a>
-  <a href="README_zh-HK.md"><img alt="繁體中文（香港）" src="https://img.shields.io/badge/繁體中文（香港）-9C27B0?style=for-the-badge"></a>
-  <a href="README_ja.md"><img alt="日本語" src="https://img.shields.io/badge/日本語-BC002D?style=for-the-badge"></a>
-  <a href="README_fr.md"><img alt="Français" src="https://img.shields.io/badge/Français-0055A4?style=for-the-badge"></a>
-  <a href="README_ru.md"><img alt="Русский" src="https://img.shields.io/badge/Русский-0039A6?style=for-the-badge"></a>
-  <a href="README_de.md"><img alt="Deutsch" src="https://img.shields.io/badge/Deutsch-FFCE00?style=for-the-badge"></a>
+  <img src="docs/images/library.png" alt="スマートフォン用の一覧" width="38%">
+  &nbsp;&nbsp;
+  <img src="docs/images/survey.png" alt="回答フォーム" width="38%">
 </p>
 
----
+</details>
 
-Flask、SQLite、DeepSeek を使用した、自由記述フィードバック収集用のアンケートプラットフォームです。参加者は自分で登録してアンケートに回答でき、教員はアンケートの作成、回答の確認、構造化された AI 分析レポートの生成を行えます。
+<details>
+<summary>分析レポートの例（AI の出力は模擬データ）</summary>
 
-## 機能
+![分析レポートの例（AI の出力は模擬データ）](docs/images/report.png)
 
-- 参加者は公開登録できます。教員アカウントを作成できるのは、信頼されたローカル管理者のみです。
-- メールアドレス、または任意入力の中国本土の携帯電話番号でサインインできます。
-- 個人センターでメールアドレス、携帯電話番号、学校、生年月日、学籍番号／社員番号、地域を管理できます。メールアドレス以外は任意です。
-- 現在のパスワード、新しいパスワード、確認入力が必要な独立したパスワード変更フロー。
-- 教員と参加者のアクセス権限を厳密に分離。
-- 選択式・自由記述式の質問、選択肢の動的編集、アンケートのプレビュー、未回答の質問の安全な削除に対応。
-- 構造化された AI の洞察、提言、支援案、選択式質問のグラフを提供。
-- パスワードハッシュ、CSRF 検証、アトミックな送信、回答ロック、AI レポートのキャッシュ、リクエストのクールダウンを実装。
+</details>
 
-## クイックスタート
+## ローカルで試す
 
-### 1. Python 3.11 の Conda 環境を作成
+[安定版 Rust と Cargo](https://rustup.rs/) および OpenSSL を用意し、プロジェクトのルートで次のコマンドを Bash または Zsh で実行します。デモ専用の SQLite ファイルを使い、外部 AI への送信を無効にします。
 
-以下のコマンドは Bash（Linux、macOS、Git Bash、または WSL）用です。
+Debian と Ubuntu では C コンパイラ、`pkg-config`、`libssl-dev` も必要です。
 
 ```bash
-conda create -n aiquestion python=3.11 -y
-conda activate aiquestion
+(
+  export AIQUESTION_HOST=127.0.0.1 AIQUESTION_PORT=5000
+  export AIQUESTION_DATABASE=data/demo.db
+  export AIQUESTION_SECRET_KEY="$(openssl rand -hex 32)"
+  export DEEPSEEK_API_KEY=""
+  cargo run --locked -- seed-demo-data && cargo run --locked -- serve
+)
 ```
 
-### 2. 依存関係をインストール
+**[http://127.0.0.1:5000](http://127.0.0.1:5000)**
 
-専用の Conda または Python 仮想環境を使用してください。
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 3. アプリケーションを設定
-
-安全なサンプルからローカル設定ファイルを作成します。
-
-```bash
-cp config.example.yaml config.yaml
-```
-
-32 文字以上の強力なセッションシークレットを設定します。本番環境では環境変数の使用を推奨します。
-
-```bash
-export AIQUESTION_SECRET_KEY="replace-with-a-unique-random-secret-of-at-least-32-characters"
-```
-
-AI 分析を有効にするには、DeepSeek API キーも設定します。
-
-```bash
-export DEEPSEEK_API_KEY="your-deepseek-api-key"
-```
-
-実際の認証情報を `config.example.yaml` に入れたり、ローカルの `config.yaml` をコミットしたりしないでください。
-
-### 4. 教員アカウントを作成
-
-公開登録で作成されるのは参加者アカウントだけです。信頼できるローカルマシンで教員アカウントを作成してください。
-
-```bash
-python -m flask --app run:application create-teacher
-```
-
-コマンドは教員名、メールアドレス、12 文字以上のパスワードを要求します。旧来の教員パスワードをリセットするには、次を実行します。
-
-```bash
-python -m flask --app run:application reset-teacher-password
-```
-
-### 5. アプリケーションを実行
-
-```bash
-python run.py
-```
-
-<http://127.0.0.1:5000> を開きます。Python モジュール、テンプレート、静的アセットを変更した後は、Flask プロセスを停止して再起動してください。
-
-## ワンコマンドのデモデータ
-
-ローカルデモの前に、現在設定されているデータベースへサンプルデータを投入できます。
-
-```bash
-python scripts/seed_demo_data.py
-```
-
-このスクリプトは、教員 1 名、参加者 12 名、アンケート 3 件、完了したアンケート送信 36 件、回答 144 件を作成し、ローカルデモ用の認証情報を表示します。
-
-| アカウント | メールアドレス／携帯電話番号 | パスワード |
+| 役割 | メールアドレスまたは携帯電話番号 | パスワード |
 | --- | --- | --- |
-| デモ教員 | `demo.teacher@aiquestion.local` | `DemoPassword!2026` |
-| デモ学生（参加者） | `demo.participant01@aiquestion.local` または `13900000001` | `DemoPassword!2026` |
+| 教員 | `demo.teacher@aiquestion.local` | `DemoPassword!2026` |
+| 参加者 | `demo.participant01@aiquestion.local` / `13900000001` | `DemoPassword!2026` |
 
-スクリプトはべき等です。存在しないデモレコードだけを追加し、既存のアカウント、アンケート、回答を削除・上書きすることはありません。これらはローカル開発専用の公開デモ認証情報であり、本番環境で使用してはいけません。
+空のデータベースには教員 1 人、参加者 12 人、アンケート 3 件、回答 36 件が作成されます。再実行時は不足分だけを追加します。公開されている認証情報はローカルのデモ専用です。
 
-## 現在のデータベースをワンコマンドでリセット
+デモ参加者は全件回答済みです。回答を試すには新しく参加者を登録してください。デモは `Ctrl+C` で停止できます。
 
-> **警告：この操作は元に戻せません。** 先に Flask サーバーを停止し、データを保持する場合は `data/survey_system.db` をバックアップしてください。
+## 自分のアンケートを作成する
 
-次のコマンドは、`config.yaml` または `AIQUESTION_DATABASE` で選択された SQLite データベースと、その WAL、SHM、journal のサイドカーファイルを完全に削除します。
+[`config.example.yaml`](config.example.yaml) を `config.yaml` にコピーします。`openssl rand -hex 32` で秘密鍵を生成し、引用符で囲んで `application.secret_key` に保存するか、環境変数 `AIQUESTION_SECRET_KEY` を設定します。鍵は再起動後も同じものを使い、リポジトリに含めないでください。
 
-```bash
-python scripts/reset_database.py --confirm
-```
-
-偶発的な削除を防ぐため、`--confirm` は必須です。次回の `python run.py` で空のスキーマが自動作成されます。デモデータが必要なら、その後 `python scripts/seed_demo_data.py` を実行してください。
-
-## システムの使い方
-
-### 参加者
-
-1. サインイン画面で**登録**を選択します。
-2. 氏名、メールアドレス、パスワードを入力します。携帯電話番号は任意です。
-3. メールアドレス、またはアカウントに追加した任意の携帯電話番号でサインインします。
-4. アンケートハブでアンケートを選択し、1 件の回答を送信します。各アカウントが同じアンケートに送信できるのは 1 回だけです。
-5. **個人センター**で任意のプロフィール情報とアカウントセキュリティを管理します。
-
-### 教員
-
-1. 管理者が用意した教員アカウントでサインインします。
-2. アンケートのタイトルと説明を作成します。
-3. 選択式または自由記述式の質問を追加します。選択式には少なくとも 2 つの選択肢が必要です。
-4. 回答を受信する前だけ、質問またはアンケートを削除できます。履歴データを保護するため、最初の回答後に質問セットはロックされます。
-5. 匿名化された回答を確認し、AI サービスを設定したら AI レポートを生成します。
-
-## AI 分析の設定
-
-AI 分析は教員専用で、少なくとも 1 件の完了回答が必要です。回答数が変わらない間はキャッシュされたレポートを再利用します。新しい未キャッシュのリクエストはレート制限され、設定済みの DeepSeek 互換エンドポイントへ送信されます。
-
-| 設定 | 用途 |
-| --- | --- |
-| `DEEPSEEK_API_KEY` | AI 分析の生成に必須 |
-| `DEEPSEEK_BASE_URL` | API エンドポイント。既定値は `https://api.deepseek.com` |
-| `DEEPSEEK_MODEL` | モデル名。既定値は `deepseek-chat` |
-| `AIQUESTION_ANALYSIS_COOLDOWN_SECONDS` | 未キャッシュ要求の間隔。既定値は 60 秒 |
-
-回答テキストは、設定した AI プロバイダーへ送信されます。適切な組織上の同意を取得し、自由記述の質問で機微な個人情報を収集しないでください。
-
-## デプロイとデータ安全性
-
-| 変数 | 用途 |
-| --- | --- |
-| `AIQUESTION_SECRET_KEY` | 必須のセッション署名シークレット。32 文字以上 |
-| `AIQUESTION_DATABASE` | SQLite データベースファイルのパス |
-| `AIQUESTION_SESSION_COOKIE_SECURE` | HTTPS デプロイでは `true` に設定 |
-| `AIQUESTION_HOST` / `AIQUESTION_PORT` | リッスンアドレスとポート |
-
-HTTPS では `AIQUESTION_SESSION_COOKIE_SECURE=true` を設定し、アプリケーションまたは信頼できるリバースプロキシで TLS を終端してください。`data/survey_system.db` は定期的にバックアップしてください。起動時に、アプリケーションはサポート対象の旧バージョン列とインデックスを安全に追加します。あいまいな重複データを検出した場合、データを削除せず手動確認のため停止します。
-
-## プロジェクト構成
-
-```text
-run.py                              # アプリケーションのエントリーポイント
-questionnaire_app/
-|-- application.py                  # Flask ファクトリーと管理者 CLI コマンド
-|-- configuration/                  # YAML と環境設定
-|-- domain/                         # SQLAlchemy エンティティ
-|-- persistence/                    # SQLite セッションと安全なスキーマ移行
-|-- services/                       # アカウント、アンケート、AI キャッシュの業務ルール
-|-- web/                            # 認証、アカウント、アンケート、分析、エラーのルート
-|-- templates/                      # auth/、accounts/、surveys/、analysis/、errors/、layouts/
-|-- static/css/                     # 共通ブラウザスタイル
-|-- security.py                     # セッション、ロール、CSRF ミドルウェア
-`-- database.py / models.py / ...   # 薄い後方互換のインポート窓口
-data/                               # Git で無視される SQLite 業務データ
-config.example.yaml                 # 機密情報を含まない共有可能な設定テンプレート
-```
-
-新しいコードは、上記の責務が明確なモジュールからインポートしてください。ルートの互換窓口は、移行中の古いスクリプトと拡張機能を維持します。
-
-プロジェクトルートの `scripts/seed_demo_data.py` はローカルデモデータを作成します。`scripts/reset_database.py` は、確認後に明示的に設定されたローカルデータベースをリセットします。
-
-## テスト
+ルートで次のコマンドを実行し、教員名、メールアドレス、12 文字以上のパスワードを入力します。ブラウザーから登録できるのは参加者のみです。
 
 ```bash
-python -m unittest discover -s tests -v
+cargo build --release --locked
+./target/release/aiquestion create-teacher
+./target/release/aiquestion serve
 ```
 
-テストスイートは、アカウントの権限境界、登録とサインイン、プロフィール更新、パスワード変更、アンケート送信、質問ロック、AI 分析、旧スキーマ移行を対象としています。
+テンプレートと静的ファイルは実行ファイルに組み込まれます。変更後は再ビルドしてください。HTTPS ではリバースプロキシで TLS を終端し、`AIQUESTION_SESSION_COOKIE_SECURE=true` を設定します。更新前にデータベースをバックアップしてください。
+
+## AI 分析（任意）
+
+`DEEPSEEK_API_KEY` を設定して再起動します。回答が届いたら、教員は「查看答卷」から「生成分析报告」を選びます。選択肢ごとの人数はローカルで集計し、モデルは回答を要約して授業改善や学習支援を提案します。回答の総数が同じ間は構造化レポートを再利用します。新しい分析の実行間隔は教員ごとに制限されます。
+
+AI サービスに送信するのはタイトル、説明、設問、回答文です。アカウント情報は添付しませんが、自由記述から個人を特定できる場合があります。事前に同意を得て、機密情報の収集を避けてください。
+
+## 設定一覧
+
+環境変数は YAML より優先されます。相対パスの基準は起動時の作業ディレクトリです。
+
+| 環境変数 | 既定値 |
+| --- | --- |
+| `AIQUESTION_CONFIG_FILE` | [`config.yaml`](config.example.yaml) |
+| `AIQUESTION_DATABASE` | `data/survey_system.db` |
+| `AIQUESTION_HOST` / `AIQUESTION_PORT` | `127.0.0.1` / `5000` |
+| `AIQUESTION_SECRET_KEY` | サーバーの起動に必須、32 文字以上 |
+| `AIQUESTION_SESSION_COOKIE_SECURE` | `false` |
+| `AIQUESTION_MAX_REQUEST_BYTES` | `1048576` (1 MiB) |
+| `DEEPSEEK_API_KEY` | 無効 |
+| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` |
+| `DEEPSEEK_MODEL` | `deepseek-chat` |
+| `AIQUESTION_ANALYSIS_COOLDOWN_SECONDS` | `60` s |
+
+## アカウントとデータの管理
+
+教員のパスワード変更には `./target/release/aiquestion reset-teacher-password`、コマンド一覧の表示には `./target/release/aiquestion --help` を使います。
+
+> [!WARNING]
+> アンケートを削除すると回答とレポートも消えます。設定したデータベース全体と SQLite の関連ファイルを完全に削除する場合は、サーバーを停止し、パスを確認してバックアップを取った後に `./target/release/aiquestion reset-database --confirm` を実行します。
+
+## 開発とテスト
+
+[ルーティング](src/web/mod.rs)、[アンケート](src/surveys.rs)、[分析](src/analysis.rs)、[スキーマ](src/schema.sql) を参照してください。テストは一時データベースとローカルの模擬 AI サーバーを使うため、API キーは不要です。
+
+```bash
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+```

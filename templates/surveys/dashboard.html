@@ -1,0 +1,86 @@
+{% extends "layouts/base.html" %}
+{% set teacher = current_user.role == 'teacher' %}
+{% block title %}{{ '教师中心' if teacher else '问卷广场' }} · AIQuestion{% endblock %}
+{% block content %}
+<section class="workspace">
+    <div>
+        <p class="eyebrow">{{ '教师工作台' if teacher else '问卷广场' }}</p>
+        <h1>{% if teacher %}管理你的问卷调研{% else %}<span>选择一份问卷</span><span>开始参与</span>{% endif %}</h1>
+        {% if teacher %}
+        <a href="/create_survey" class="btn"><span aria-hidden="true">＋</span> 新建问卷</a>
+        {% else %}
+        <p>每份问卷仅可提交一次，提交前请仔细检查。</p>
+        {% endif %}
+    </div>
+</section>
+{% if surveys %}
+<section aria-label="问卷列表">
+    <div class="survey-toolbar">
+        <h2>全部问卷 <span id="total">{{ surveys|length }}</span></h2>
+        <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input id="search" type="search" placeholder="搜索问卷标题" aria-label="搜索问卷标题">
+        </label>
+    </div>
+    <div class="survey-grid">
+        {% for survey in surveys %}
+        <article class="survey-card card">
+            <div class="card-topline">
+                <span class="sheet-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+                </span>
+                {% if not survey.question_count %}
+                <span class="badge neutral">待添加题目</span>
+                {% elif teacher %}
+                <span class="badge">{{ survey.submissions }} 份答卷</span>
+                {% elif survey.completed %}
+                <span class="badge neutral">✓ 已提交</span>
+                {% else %}
+                <span class="badge">可填写</span>
+                {% endif %}
+            </div>
+            <h3>{{ survey.title }}</h3>
+            <p>{{ survey.description or '暂无问卷说明。' }}</p>
+            <div class="survey-meta">{{ survey.question_count }} 道题目{% if teacher and survey.submissions %} · 题目已锁定{% endif %}</div>
+            <div class="action-row">
+                {% if teacher %}
+                <a href="/add_question/{{ survey.id }}">{{ '查看题目' if survey.submissions else '编辑题目' }}</a>
+                <a href="/preview_survey/{{ survey.id }}">预览</a>
+                <a href="/confirm_delete_survey/{{ survey.id }}" class="delete">删除</a>
+                <a href="/view_student_answers/{{ survey.id }}" class="btn">查看答卷 →</a>
+                {% elif survey.completed %}
+                <span class="subtle">感谢你的参与</span>
+                {% elif survey.question_count %}
+                <a class="btn" href="/survey/{{ survey.id }}">开始填写 →</a>
+                {% else %}
+                <span class="subtle">题目准备中，暂不可填写</span>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="empty-state card" id="no-match" hidden>未找到匹配的问卷，请换个关键词。</div>
+</section>
+<script>
+    const search = document.getElementById('search');
+    const cards = document.querySelectorAll('.survey-card');
+    function filterSurveys() {
+        const term = search.value.trim().toLowerCase();
+        let total = 0;
+        for (const card of cards) {
+            card.hidden = !card.querySelector('h3').textContent.toLowerCase().includes(term);
+            if (!card.hidden) total++;
+        }
+        document.getElementById('total').textContent = total;
+        document.getElementById('no-match').hidden = total !== 0;
+    }
+    search.addEventListener('input', filterSurveys);
+    window.addEventListener('pageshow', filterSurveys);
+</script>
+{% else %}
+<section class="empty-state card">
+    <h2>{{ '还没有问卷' if teacher else '暂时没有开放问卷' }}</h2>
+    <p>{{ '创建第一份问卷，收集参与者的反馈。' if teacher else '请稍后回来看看新的调研。' }}</p>
+</section>
+{% endif %}
+{% endblock %}

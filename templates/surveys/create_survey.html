@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block title %}创建问卷 · 智能化问卷调研系统{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">第一步</p>
+        <h1>创建一份新问卷</h1>
+        <p class="lead">先描述调研主题，下一步再添加问题。</p>
+    </div>
+    <a class="btn btn-secondary" href="/teacher_index">← 返回教师中心</a>
+</section>
+
+<section class="form-card card">
+    <div class="card-body">
+        <form class="form-grid" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="field">
+                <label for="title">问卷标题</label>
+                <input id="title" name="title" required maxlength="100" placeholder="例如：本学期课程学习体验调研">
+            </div>
+            <div class="field">
+                <label for="description">问卷说明</label>
+                <textarea id="description" name="description" required maxlength="5000" placeholder="告诉参与者这份问卷的目的、预计耗时和注意事项。"></textarea>
+            </div>
+            <div class="button-row">
+                <button class="btn" type="submit">保存并添加题目 <span aria-hidden="true">→</span></button>
+                <a class="btn btn-secondary" href="/teacher_index">取消并返回</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
